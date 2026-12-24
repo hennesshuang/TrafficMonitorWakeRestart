@@ -1,4 +1,4 @@
-' TrafficMonitor wake restart v1.7 hidden launcher
+' TrafficMonitor wake restart v1.8 hidden launcher
 ' Runs the PowerShell restart script with no console window at all.
 Set shell = CreateObject("Wscript.Shell")
 Set fso = CreateObject("Scripting.FileSystemObject")

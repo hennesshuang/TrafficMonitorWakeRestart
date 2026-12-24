@@ -1,4 +1,4 @@
-﻿# TrafficMonitor 唤醒自动重启 v1.7 卸载
+﻿# TrafficMonitor 唤醒自动重启 v1.8 卸载
 $ErrorActionPreference = 'SilentlyContinue'
 $TaskName = 'TrafficMonitor Wake Restart'
 $InstallDir = Join-Path $env:LOCALAPPDATA 'TrafficMonitorWakeRestart'

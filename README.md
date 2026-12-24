@@ -25,6 +25,7 @@ TrafficMonitor sometimes disappears from the taskbar after Windows wakes from sl
 
 ## 版本 / Changelog
 
+- v1.8：加登录触发器，重启后自动启动
 - v1.7：修复唤醒+解锁双触发器同秒启动两个脚本导致“already running”弹窗（启动器等待脚本跑完 + 互斥锁兜底）
 - v1.6：杀旧进程后多等 3 秒再启动
 - v1.5：旧进程未彻底退出时放弃启动

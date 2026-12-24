@@ -1,4 +1,4 @@
-﻿# TrafficMonitor 唤醒自动重启 v1.7
+﻿# TrafficMonitor 唤醒自动重启 v1.8
 # 由计划任务在系统从休眠/睡眠唤醒、或解锁登录时调用。
 # 作用：重启 TrafficMonitor，让它重新嵌回任务栏显示。
 $ErrorActionPreference = 'SilentlyContinue'

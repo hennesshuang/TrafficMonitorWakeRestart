@@ -1,4 +1,4 @@
-﻿# TrafficMonitor 唤醒自动重启 v1.7 安装
+﻿# TrafficMonitor 唤醒自动重启 v1.8 安装
 $ErrorActionPreference = 'Stop'
 $TaskName = 'TrafficMonitor Wake Restart'
 $InstallDir = Join-Path $env:LOCALAPPDATA 'TrafficMonitorWakeRestart'
@@ -14,7 +14,7 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
     exit 0
 }
 
-Write-Host '=== TrafficMonitor 唤醒自动重启 v1.7 安装 ==='
+Write-Host '=== TrafficMonitor 唤醒自动重启 v1.8 安装 ==='
 Write-Host ''
 
 # 1. 找 TrafficMonitor.exe：优先正在运行的进程
@@ -43,7 +43,7 @@ Copy-Item (Join-Path $srcDir 'launcher.vbs') (Join-Path $InstallDir 'launcher.vb
 $exe | Set-Content -Path (Join-Path $InstallDir 'config.txt') -Encoding UTF8
 Write-Host "重启脚本已放到：$InstallDir"
 
-# 3. 注册计划任务：唤醒事件 + 解锁事件双触发
+# 3. 注册计划任务：唤醒 + 解锁 + 登录三触发（v1.8 加登录，重启后也能自动拉起）
 # 用 wscript 隐藏启动，避免 Win11 默认终端下 PowerShell 弹出空控制台窗口（v1.3 实测）
 $action = New-ScheduledTaskAction -Execute 'wscript.exe' -Argument (
     '//B "' + (Join-Path $InstallDir 'launcher.vbs') + '"')
@@ -59,18 +59,20 @@ $unlockTrigger.Enabled = $true
 $unlockTrigger.StateChange = 8
 $unlockTrigger.UserId = $identity.Name
 
+$logonTrigger = New-ScheduledTaskTrigger -AtLogOn -User $identity.Name
+
 $settings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew `
     -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
     -ExecutionTimeLimit (New-TimeSpan -Minutes 2)
 $taskPrincipal = New-ScheduledTaskPrincipal -UserId $identity.Name -LogonType Interactive -RunLevel Highest
 
 Register-ScheduledTask -TaskName $TaskName -Action $action `
-    -Trigger @($wakeTrigger, $unlockTrigger) -Settings $settings `
+    -Trigger @($wakeTrigger, $unlockTrigger, $logonTrigger) -Settings $settings `
     -Principal $taskPrincipal -Force | Out-Null
 
 $task = Get-ScheduledTask -TaskName $TaskName
 Write-Host ''
-Write-Host "计划任务已注册：$($task.TaskName)，状态 $($task.State)，触发器 $($task.Triggers.Count) 个（唤醒 + 解锁）" -ForegroundColor Green
+Write-Host "计划任务已注册：$($task.TaskName)，状态 $($task.State)，触发器 $($task.Triggers.Count) 个（唤醒 + 解锁 + 登录）" -ForegroundColor Green
 Write-Host '以后每次休眠/睡眠唤醒后约 10 秒重启一次，并临时显示一个托盘图标刷新任务栏校准位置。'
 Write-Host ('日志在：' + (Join-Path $InstallDir 'log.txt'))
 Write-Host ''
