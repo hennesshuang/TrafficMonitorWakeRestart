@@ -1,4 +1,4 @@
-﻿# TrafficMonitor 唤醒自动重启 v1.5 安装
+﻿# TrafficMonitor 唤醒自动重启 v1.7 安装
 $ErrorActionPreference = 'Stop'
 $TaskName = 'TrafficMonitor Wake Restart'
 $InstallDir = Join-Path $env:LOCALAPPDATA 'TrafficMonitorWakeRestart'
@@ -14,7 +14,7 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
     exit 0
 }
 
-Write-Host '=== TrafficMonitor 唤醒自动重启 v1.5 安装 ==='
+Write-Host '=== TrafficMonitor 唤醒自动重启 v1.7 安装 ==='
 Write-Host ''
 
 # 1. 找 TrafficMonitor.exe：优先正在运行的进程

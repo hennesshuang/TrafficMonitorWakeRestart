@@ -1,4 +1,4 @@
-﻿# TrafficMonitor 唤醒自动重启 v1.5
+﻿# TrafficMonitor 唤醒自动重启 v1.7
 # 由计划任务在系统从休眠/睡眠唤醒、或解锁登录时调用。
 # 作用：重启 TrafficMonitor，让它重新嵌回任务栏显示。
 $ErrorActionPreference = 'SilentlyContinue'
@@ -8,6 +8,12 @@ function Write-Log($msg) {
     $line = '{0} {1}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $msg
     Add-Content -Path $logFile -Value $line -Encoding UTF8
 }
+
+# 互斥锁：唤醒和解锁两个触发器可能同一秒同时启动两个脚本，
+# 90 秒时间戳防重复在这种并发下会双双通过（2026-12-24 日志实证：
+# 同一秒两条“已重启”）。抢不到锁的实例直接退出。
+$mutex = New-Object System.Threading.Mutex($false, 'Global\TrafficMonitorWakeRestart')
+if (-not $mutex.WaitOne(0)) { exit 0 }
 
 # 防重复：唤醒事件和解锁事件会先后触发，90 秒内只重启一次
 $stampFile = Join-Path $dir 'last-run.txt'
@@ -43,6 +49,12 @@ while ((Get-Process -Name 'TrafficMonitor' -ErrorAction SilentlyContinue) -and (
 }
 if (Get-Process -Name 'TrafficMonitor' -ErrorAction SilentlyContinue) {
     Write-Log '旧 TrafficMonitor 进程未能结束，为避免“已经有一个在运行”提示，本次不启动新进程。'
+    exit 0
+}
+# 进程退出后互斥锁可能还没释放，立刻启动会误报 already running，多等 3 秒
+Start-Sleep -Seconds 3
+if (Get-Process -Name 'TrafficMonitor' -ErrorAction SilentlyContinue) {
+    Write-Log '等待期间 TrafficMonitor 已自行启动（可能是它自己的开机自启），本次不再重复启动。'
     exit 0
 }
 Start-Process -FilePath $exe -WorkingDirectory (Split-Path -Parent $exe)
